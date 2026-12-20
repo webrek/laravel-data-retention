@@ -209,6 +209,28 @@ return [
 ];
 ```
 
+## Cancelled operations and transaction boundaries
+
+`RetentionResult::$affected` counts successful Eloquent mutations. A `deleting`,
+`forceDeleting`, `saving`, or `updating` listener returning `false` cancels that
+operation: the runner increments `RetentionResult::$cancelled`, leaves it out of
+`affected`, and does not write a success audit row. `retention:run` also warns
+about cancellations. Dry runs report eligibility only and have no cancellations.
+No audit-table migration is required for this change.
+
+When the model and audit log use the same connection, each mutation and its audit
+entry commit together. A rejected or failed audit insert rolls the mutation back.
+Exceptions propagate; a completed `RecordsRetained` result is not emitted for a
+failed run. Earlier successfully committed rows in that run are not rolled back.
+
+A separate audit connection cannot participate in that database transaction.
+In that configuration, the model transaction commits first and the audit entry
+is written afterward. If that audit write fails, the exception propagates but
+the data change is already committed. Use the same connection when atomic audit
+records are required, or provide an application-level reconciliation/outbox
+strategy for separate databases. Model observers can have external effects that
+a database rollback cannot reverse.
+
 ## Testing
 
 ```bash
