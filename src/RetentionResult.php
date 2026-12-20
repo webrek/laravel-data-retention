@@ -17,5 +17,6 @@ final class RetentionResult
         public readonly string $action,
         public readonly int $affected,
         public readonly bool $dryRun,
+        public readonly int $cancelled = 0,
     ) {}
 }

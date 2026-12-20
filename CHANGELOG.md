@@ -6,6 +6,16 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- Count and log only mutations that Eloquent confirms; cancelled model events no longer produce success audit entries.
+- Commit mutations and audit entries in the same transaction when both use the same database connection. Propagate audit failures instead of reporting success.
+
+### Added
+
+- `RetentionResult::$cancelled` and a command warning distinguish cancelled operations from successfully affected rows, without changing existing audit schemas.
+- Document the consistency boundary when an audit connection differs from the model connection.
+
 ## [1.0.0] - 2026-06-29
 
 ### Added

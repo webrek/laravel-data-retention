@@ -23,6 +23,7 @@ class RetentionRunner
 
     public function run(RetentionPolicy $policy, bool $dryRun = false): RetentionResult
     {
+        $cancelled = 0;
         $action = $policy->action();
         $query = $this->eligible($policy);
 
@@ -31,9 +32,10 @@ class RetentionRunner
         } else {
             $logger = new RetentionLogger($this->loggingEnabled, false, $policy->label(), $action->name());
             $affected = $action->apply($query, $policy, $logger, $this->chunk);
+            $cancelled = $logger->cancelled();
         }
 
-        $result = new RetentionResult($policy->model, $policy->label(), $action->name(), $affected, $dryRun);
+        $result = new RetentionResult($policy->model, $policy->label(), $action->name(), $affected, $dryRun, $cancelled);
 
         if (! $dryRun) {
             $this->events->dispatch(new RecordsRetained($result));

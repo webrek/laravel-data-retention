@@ -57,6 +57,10 @@ class RunCommand extends Command
             $result = $runner->run($policy, $dryRun);
 
             $rows[] = [$result->label, $result->action, $result->affected];
+
+            if ($result->cancelled > 0) {
+                $this->components->warn("{$result->label}: {$result->cancelled} operations cancelled by model events.");
+            }
         }
 
         $this->table(

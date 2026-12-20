@@ -30,11 +30,9 @@ class DeleteRecords implements RetentionAction
         $query->chunkById($chunk, function (Collection $models) use (&$affected, $logger): void {
             /** @var Model $model */
             foreach ($models as $model) {
-                $logger->record($model);
-
-                $this->force ? $model->forceDelete() : $model->delete();
-
-                $affected++;
+                if ($logger->execute($model, fn (): ?bool => $this->force ? $model->forceDelete() : $model->delete())) {
+                    $affected++;
+                }
             }
         });
 

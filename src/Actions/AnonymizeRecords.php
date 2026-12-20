@@ -54,11 +54,9 @@ class AnonymizeRecords implements RetentionAction
                     $model->setAttribute($this->markColumn, Carbon::now());
                 }
 
-                $logger->record($model, $columns);
-
-                $model->save();
-
-                $affected++;
+                if ($logger->execute($model, fn (): bool => $model->save(), $columns)) {
+                    $affected++;
+                }
             }
         });
 
